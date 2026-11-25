@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [],
   selector: 'app-catalogo',
-  styleUrl: './catalogo.css',
-  templateUrl: './catalogo.html',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './catalogo.html'
 })
-export class Catalogo {}
+export class catalogo {}

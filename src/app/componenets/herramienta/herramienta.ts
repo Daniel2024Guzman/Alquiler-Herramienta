@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component} from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  imports: [],
   selector: 'app-herramienta',
-  styleUrl: './herramienta.css',
-  templateUrl: './herramienta.html',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './herramienta.html'
 })
 export class Herramienta {}
