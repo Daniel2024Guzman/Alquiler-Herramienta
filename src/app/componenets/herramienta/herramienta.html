@@ -1,0 +1,31 @@
+<div class="card h-100 shadow-sm border-0">
+  <div class="position-relative">
+    <img [src]="herramienta().imagen" [alt]="herramienta().nombre" class="card-img-top" style="height: 180px; object-fit: cover;">
+    <span class="badge bg-primary position-absolute top-0 end-0 m-2">
+      {{ herramienta().categoria | titlecase }}
+    </span>
+  </div>
+
+  <div class="card-body text-center d-flex flex-column justify-content-between">
+    <div>
+      <h5 class="card-title fw-bold mb-2">{{ herramienta().nombre }}</h5>
+      <p class="text-muted small mb-1">Precio:</p>
+      <h4 class="fw-bold text-dark mb-2">{{ herramienta().precioDiario | currency:'Bs':'symbol':'1.2-2' }}</h4>
+      
+      <p class="fw-semibold mb-3" [ngClass]="herramienta().stock > 0 ? 'text-success' : 'text-danger'">
+        @if (herramienta().stock > 0) {
+          Disponibles: {{ herramienta().stock }}
+        } @else {
+          Sin stock disponible
+        }
+      </p>
+    </div>
+
+    <button 
+      class="btn btn-primary w-100" 
+      [disabled]="herramienta().stock === 0"
+      (click)="seleccionarHerramienta()">
+      <i class="bi bi-cart-plus me-1"></i> Alquilar
+    </button>
+  </div>
+</div>
