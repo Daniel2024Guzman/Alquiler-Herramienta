@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlquilerService } from '../../services/alquiler'; // <-- Si tu archivo se llama alquiler.service.ts, déjalo con .service
 import { Herramienta } from '../../models/alquiler.model';
-import { HerramientaComponent } from '../../componenets/herramienta/herramienta';// <-- Verifica que coincida con el nombre de tu carpeta/archivo
-// <-- Verifica que coincida con el nombre de tu carpeta/archivo
+import { HerramientaComponent } from '../../componenets/herramienta/herramienta';// <-- Verifica que coincida con el nombre de tu carpeta/archivo// <-- Verifica que coincida con el nombre de tu carpeta/archivo
 
 @Component({
   selector: 'app-catalogo',

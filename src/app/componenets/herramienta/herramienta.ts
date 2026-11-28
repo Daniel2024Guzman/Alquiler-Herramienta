@@ -9,9 +9,7 @@ import { Herramienta } from '../../models/alquiler.model';
   templateUrl: './herramienta.html'
 })
 export class HerramientaComponent {
-  // Recibe datos del padre
   herramienta = input.required<Herramienta>();
-  // Comunica evento al padre
   alquilar = output<Herramienta>();
 
   seleccionarHerramienta() {
