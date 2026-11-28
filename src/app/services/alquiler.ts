@@ -179,4 +179,56 @@ export class AlquilerService {
       tx.onerror = () => reject(tx.error);
     });
   }
+
+  async obtenerPrestamos(): Promise<Prestamo[]> {
+    const db = await this.dbReady;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('prestamos', 'readonly');
+      const store = tx.objectStore('prestamos');
+      const request = store.getAll();
+
+      request.onsuccess = () => {
+        // Ordenar del más reciente al más antiguo
+        const lista = (request.result as Prestamo[]).sort((a, b) => (b.id || 0) - (a.id || 0));
+        resolve(lista);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async devolverPrestamo(prestamoId: number): Promise<void> {
+    const db = await this.dbReady;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['herramientas', 'prestamos'], 'readwrite');
+      const herramientasStore = tx.objectStore('herramientas');
+      const prestamosStore = tx.objectStore('prestamos');
+
+      const getPrestamoReq = prestamosStore.get(prestamoId);
+
+      getPrestamoReq.onsuccess = () => {
+        const prestamo: Prestamo = getPrestamoReq.result;
+        if (!prestamo || prestamo.estado === 'Devuelto') {
+          resolve();
+          return;
+        }
+
+        // 1. Cambiar estado del préstamo a Devuelto
+        prestamo.estado = 'Devuelto';
+        prestamosStore.put(prestamo);
+
+        // 2. Devolver la cantidad al stock de la herramienta
+        const getHerramientaReq = herramientasStore.get(prestamo.herramientaId);
+        getHerramientaReq.onsuccess = () => {
+          const herramienta: Herramienta = getHerramientaReq.result;
+          if (herramienta) {
+            herramienta.stock += prestamo.cantidad;
+            herramientasStore.put(herramienta);
+          }
+        };
+      };
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
 }
