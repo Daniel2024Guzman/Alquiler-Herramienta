@@ -146,4 +146,37 @@ export class AlquilerService {
       request.onerror = () => reject(request.error);
     });
   }
+
+  async registrarPrestamo(prestamo: Prestamo): Promise<void> {
+    const db = await this.dbReady;
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['herramientas', 'prestamos'], 'readwrite');
+      const herramientasStore = tx.objectStore('herramientas');
+      const prestamosStore = tx.objectStore('prestamos');
+
+      const getReq = herramientasStore.get(prestamo.herramientaId);
+
+      getReq.onsuccess = () => {
+        const herramienta: Herramienta = getReq.result;
+        if (!herramienta) {
+          reject('Herramienta no encontrada');
+          return;
+        }
+        if (prestamo.cantidad > herramienta.stock) {
+          reject('La cantidad supera el stock disponible');
+          return;
+        }
+
+        // 1. Descontar stock y actualizar herramienta
+        herramienta.stock -= prestamo.cantidad;
+        herramientasStore.put(herramienta);
+
+        // 2. Guardar el nuevo préstamo
+        prestamosStore.add(prestamo);
+      };
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
 }

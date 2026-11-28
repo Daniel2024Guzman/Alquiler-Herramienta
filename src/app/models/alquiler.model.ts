@@ -15,7 +15,8 @@ export interface Prestamo {
   herramientaNombre: string;
   cantidad: number;
   fechaInicio: string;
-  fechaFin: string;
+  fechaDevolucion: string;
+  dias: number;
   total: number;
   estado: 'Activo' | 'Devuelto';
 }

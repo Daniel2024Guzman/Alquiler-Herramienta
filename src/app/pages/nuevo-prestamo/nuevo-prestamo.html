@@ -1,1 +1,153 @@
-<p>nuevo-prestamo works!</p>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white border-bottom py-3 text-center">
+          <h4 class="fw-bold mb-0">Registro de alquiler</h4>
+        </div>
+
+        <div class="card-body p-4">
+          @if (mensajeError) {
+            <div class="alert alert-danger">{{ mensajeError }}</div>
+          }
+
+          <form (ngSubmit)="confirmarPrestamo()">
+            <!-- Fila 1: Cliente y Herramienta -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Cliente / Empresa</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nombre del cliente"
+                    [(ngModel)]="cliente"
+                    name="cliente"
+                    required
+                  />
+                  <span class="input-group-text bg-white text-secondary">
+                    <i class="bi bi-person-fill"></i>
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Herramienta a Alquilar</label>
+                <div class="input-group">
+                  <select
+                    class="form-select"
+                    [(ngModel)]="herramientaId"
+                    name="herramientaId"
+                  >
+                    @for (h of herramientas(); track h.id) {
+                      <option [value]="h.id" [disabled]="h.stock === 0">
+                        {{ h.nombre }} (Stock: {{ h.stock }})
+                      </option>
+                    }
+                  </select>
+                  <span class="input-group-text bg-white text-secondary">
+                    <i class="bi bi-wrench"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila 2: Cantidad con validación de stock -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Cantidad</label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  class="form-control"
+                  [class.is-invalid]="stockSuperado"
+                  [(ngModel)]="cantidad"
+                  name="cantidad"
+                  min="1"
+                  required
+                />
+                <span
+                  class="input-group-text"
+                  [class.bg-danger]="stockSuperado"
+                  [class.text-white]="stockSuperado"
+                  [class.bg-white]="!stockSuperado"
+                >
+                  <i class="bi bi-box-seam"></i>
+                </span>
+              </div>
+              @if (stockSuperado) {
+                <div class="text-danger small mt-1">
+                  La cantidad supera el stock disponible (Máximo: {{ herramientaSeleccionada?.stock }})
+                </div>
+              }
+            </div>
+
+            <!-- Fila 3: Fechas -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Fecha de Inicio</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white text-secondary">
+                    <i class="bi bi-calendar-event"></i>
+                  </span>
+                  <input
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="fechaInicio"
+                    name="fechaInicio"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Fecha de Devolución Estimada</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white text-secondary">
+                    <i class="bi bi-calendar-check"></i>
+                  </span>
+                  <input
+                    type="date"
+                    class="form-control"
+                    [(ngModel)]="fechaDevolucion"
+                    name="fechaDevolucion"
+                    [min]="fechaInicio"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Resumen del Préstamo -->
+            <div class="bg-light border rounded-3 p-3 mb-4">
+              <h6 class="fw-bold mb-3">Resumen del Préstamo ({{ diasAlquiler }} {{ diasAlquiler === 1 ? 'día' : 'días' }})</h6>
+
+              <div class="d-flex justify-content-between text-muted mb-2">
+                <span>Subtotal:</span>
+                <span>Bs {{ total | number:'1.2-2' }}</span>
+              </div>
+
+              <hr class="my-2" />
+
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-6">Total Calculado:</span>
+                <span class="fw-bold fs-5">Bs {{ total | number:'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <!-- Botón Confirmar -->
+            <div class="d-flex justify-content-end">
+              <button
+                type="submit"
+                class="btn btn-primary px-4 py-2 fw-semibold"
+                [disabled]="!formularioValido || guardando"
+              >
+                <i class="bi bi-cart-check me-2"></i>
+                {{ guardando ? 'Guardando...' : 'Confirmar Préstamo' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
